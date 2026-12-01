@@ -7,7 +7,15 @@
 
 #define MAX_SNAKE_LEN 1000
 
-// 地圖格子狀態
+// 當前畫面狀態（由組員 B 根據此狀態決定要畫哪一頁 UI）
+typedef enum {
+    SCREEN_TITLE = 0,   // 開始主選單
+    SCREEN_PLAYING,     // 遊戲進行中
+    SCREEN_PAUSED,      // 暫停畫面
+    SCREEN_GAMEOVER,    // 失敗結算
+    SCREEN_WIN          // 過關結算
+} ScreenState;
+
 typedef enum {
     CELL_EMPTY = 0,
     CELL_WALL,
@@ -16,37 +24,45 @@ typedef enum {
     CELL_BOOSTER
 } CellType;
 
-// 核心遊戲狀態（嚴禁全域變數，全部透過指標傳遞）
+// 音效觸發事件（組員 A 設旗標，組員 B 播音效，兩邊不打架）
+typedef enum {
+    SFX_NONE = 0,
+    SFX_EAT,
+    SFX_BOOSTER,
+    SFX_HIT,
+    SFX_GAMEOVER
+} SoundEvent;
+
 typedef struct {
     int width;
     int height;
     int **grid;                 // 動態配置二維地圖 (malloc)
     
-    int snake_x[MAX_SNAKE_LEN]; // 蛇身 X 座標
-    int snake_y[MAX_SNAKE_LEN]; // 蛇身 Y 座標
+    int snake_x[MAX_SNAKE_LEN];
+    int snake_y[MAX_SNAKE_LEN];
     int snake_len;
-    char direction;             // 'w', 'a', 's', 'd'
-    char next_direction;        // 防止單幀內連續按鍵導致回頭撞自己
+    char direction;
+    char next_direction;
 
     int score;
+    int high_score;
     int level;
     int target_score;
     int extra_lives;
-    float move_interval;        // 基礎移動間隔（拍 10 分鐘影片時可現場修改測試！）
-    float speed_boost_timer;    // Speed Booster 剩餘秒數
+    float move_interval;
+    float speed_boost_timer;
 
-    bool is_game_over;
-    bool is_win;
+    ScreenState current_screen;
+    SoundEvent pending_sfx;     // 待播放音效
 } GameState;
 
-// --- 組員 A 負責實作 (src/logic.c) ---
+// --- 組員 A 負責 (src/logic.c & src/booster.c) ---
 void init_map(GameState *state, int width, int height);
 void free_map(GameState *state);
 void init_snake(GameState *state);
 void handle_input(GameState *state);
 void update_snake(GameState *state);
 
-// --- 組員 B 負責實作 (src/booster.c) ---
 void spawn_item(GameState *state, CellType type);
 void apply_random_booster(GameState *state);
 void update_booster_timers(GameState *state, float dt);

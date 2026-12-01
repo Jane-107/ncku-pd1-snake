@@ -34,8 +34,7 @@ void init_snake(GameState *state) {
     state->direction = 'd';
     state->next_direction = 'd';
     state->move_interval = 0.2f;
-    state->is_game_over = false;
-    state->is_win = false;
+    state->current_screen = SCREEN_TITLE;
 
     for (int i = 0; i < state->snake_len; i++) {
         state->snake_x[i] = (state->width / 2) - i;
